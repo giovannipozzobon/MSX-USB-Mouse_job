@@ -38,6 +38,7 @@ Waveshare segnala che per usarla come host potrebbe servire rimuovere R13
 
 ## Documenti
 
+- [docs/schema.md](docs/schema.md) — schema di collegamento scheda ↔ porta joystick MSX
 - [docs/placa-rp2350-usb-a.md](docs/placa-rp2350-usb-a.md) — ciò che si sa della scheda e ciò che resta da verificare
 - [docs/protocolo-mouse-msx.md](docs/protocolo-mouse-msx.md) — porta joystick e protocollo del mouse MSX
 - [docs/plan.md](docs/plan.md) — passi della ricerca e domande aperte

@@ -73,8 +73,20 @@ diodo, senza fusibile e senza switch. Conseguenze:
   oppure semplicemente non collegare il pin 5 durante la programmazione.
 - Il regolatore da 3,3 V è un LDO da 500 mA alimentato da VSYS: se l'MSX fornisce
   qualcosa meno di 5 V, il margine resta comunque ampio.
+- **Uso normale**: basta alimentare la scheda dal pin 5 del DB9 dell'MSX
+  (collegato a VSYS). L'USB-C serve solo per programmare e per la console.
+- **Mai USB-C al PC e pin 5 dell'MSX insieme senza il diodo Schottky** (anodo
+  sul pin 5, catodo su VSYS). Con il diodo il collegamento è sicuro; senza,
+  scollegare il pin 5 durante la programmazione.
+- Lo Schottky fa cadere ~0,3-0,4 V: la scheda riceve ~4,6 V. Il LDO da 3,3 V ha
+  ampio margine; il mouse riceve una tensione un po' più bassa, di solito
+  tollerata.
 - Consumo da misurare: RP2350 a 150 MHz con PIO-USB (~25-40 mA) + mouse
-  (~20-100 mA). Il limite reale è ciò che eroga il pin 5 dell'MSX.
+  (~20-100 mA). Il limite reale è ciò che eroga il pin 5 dell'MSX (dato non
+  ancora noto; i mouse ottici con LED forte o retroilluminazione possono
+  consumare di più). Prima di costruire tutto: misurare la corrente reale con
+  un multimetro, alimentando la scheda da un alimentatore a 5 V con il mouse
+  collegato.
 
 ## Pin per l'MSX
 
@@ -107,3 +119,13 @@ Proposta (tutti sulla striscia, in ordine):
   tolleranza a 5 V dell'RP2350 vale solo con IOVDD alimentato, e in fase di
   sviluppo la scheda può essere spenta con l'MSX acceso.
 - Disattivare i pull interni su GPIO0-6.
+
+## Componenti: già presenti e da aggiungere
+
+| Componente | Stato |
+|---|---|
+| R11, R12 (27 Ω in serie su D-/D+) | Già sulla scheda |
+| R13 (pull-up 1,5 kΩ su D+) | Già montata; rimuoverla solo se un mouse non funziona |
+| R10 (su D-) | Non montata (NC): lasciarla così |
+| Resistenza 1 kΩ in serie sul pin 8 (GPIO6) | **Da aggiungere** |
+| Diodo Schottky tra pin 5 MSX e VSYS | **Da aggiungere** (necessario se si collega anche l'USB-C) |
