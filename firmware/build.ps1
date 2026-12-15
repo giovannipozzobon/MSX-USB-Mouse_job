@@ -1,11 +1,11 @@
-# Compila el firmware del adaptador con el bundle de herramientas de la
-# extension pico-vscode.
+# Compila il firmware dell'adattatore con il bundle di strumenti dell'estensione
+# pico-vscode.
 #
 #   .\build.ps1            compila
-#   .\build.ps1 -Clean     borra build/ y reconfigura desde cero
+#   .\build.ps1 -Clean     cancella build/ e riconfigura da zero
 #
-# No hace falta instalar nada: SDK 2.3.0, GCC 14.2, ninja, cmake, pioasm y
-# picotool vienen en ~/.pico-sdk. Pico-PIO-USB esta en lib/.
+# Non serve installare nulla: SDK 2.3.0, GCC 14.2, ninja, cmake, pioasm e
+# picotool sono in ~/.pico-sdk. Pico-PIO-USB è in lib/.
 
 param([switch]$Clean)
 
@@ -20,7 +20,7 @@ $Pioasm  = Join-Path $Pico "tools\2.3.0\pioasm"
 $Picotool= Join-Path $Pico "picotool\2.3.0\picotool"
 
 foreach ($p in @($Sdk, $Tools, $Ninja, $CMake, $Pioasm, $Picotool)) {
-    if (-not (Test-Path $p)) { throw "No encontrado: $p" }
+    if (-not (Test-Path $p)) { throw "Non trovato: $p" }
 }
 
 $Root  = $PSScriptRoot
@@ -35,20 +35,20 @@ $env:PICO_TOOLCHAIN_PATH = $Tools
 $env:PATH                = "$Tools\bin;" + (Split-Path $Ninja) + ";" + $env:PATH
 
 if (-not (Test-Path (Join-Path $Build "build.ninja"))) {
-    # pioasm y picotool son herramientas de HOST. Sin estas dos rutas, CMake
-    # intenta compilarlas con el cross-compiler ARM y falla.
+    # pioasm e picotool sono strumenti di HOST. Senza questi due percorsi, CMake
+    # tenta di compilarli con il cross-compiler ARM e fallisce.
     & $CMake -S $Root -B $Build -G Ninja `
         -DPICO_PLATFORM=rp2350 `
         -DPICO_TOOLCHAIN_PATH="$Tools" `
         -DCMAKE_MAKE_PROGRAM="$Ninja" `
         -Dpioasm_DIR="$Pioasm" `
         -Dpicotool_DIR="$Picotool"
-    if ($LASTEXITCODE -ne 0) { throw "Fallo la configuracion de CMake" }
+    if ($LASTEXITCODE -ne 0) { throw "Configurazione di CMake fallita" }
 }
 
 & $Ninja -C $Build
-if ($LASTEXITCODE -ne 0) { throw "Fallo la compilacion" }
+if ($LASTEXITCODE -ne 0) { throw "Compilazione fallita" }
 
 & "$Tools\bin\arm-none-eabi-size.exe" (Join-Path $Build "msx_usb_mouse.elf")
 Write-Host ""
-Write-Host "Listo: $Build\msx_usb_mouse.uf2"
+Write-Host "Fatto: $Build\msx_usb_mouse.uf2"

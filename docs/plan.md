@@ -1,44 +1,46 @@
-# Plan de investigacion
+# Piano di ricerca
 
-## Pasos
+## Passi
 
-1. **Placa sola.** Compilar y correr la demo `Host_hid_to_device_cdc` de
-   Waveshare y ver los reportes del mouse por el CDC del USB-C. Probar con
-   varios mouse (incluido alguno low-speed) y ver si hace falta sacar R13.
-2. ~~**Esquematico.**~~ Hecho el 04-nov-2026: tira P1, R13 = pull-up de D+
-   (Waveshare dice que podria hacer falta sacarla; en nuestra prueba no), VSYS = VBUS del USB-C y del USB-A sin proteccion. Ver
+1. **Scheda da sola.** Compilare ed eseguire la demo `Host_hid_to_device_cdc` di
+   Waveshare e vedere i report del mouse tramite il CDC dell'USB-C. Provare con
+   vari mouse (incluso qualcuno low-speed) e verificare se serve rimuovere R13.
+2. ~~**Schema elettrico.**~~ Fatto il 04-nov-2026: striscia P1, R13 = pull-up di
+   D+ (Waveshare dice che potrebbe servire rimuoverla; nel nostro test no),
+   VSYS = VBUS dell'USB-C e dell'USB-A senza protezione. Vedi
    [placa-rp2350-usb-a.md](placa-rp2350-usb-a.md).
-3. ~~**Elegir pines**~~ Propuesta: GPIO0-3 = pines 1-4, GPIO4/5 = botones,
-   GPIO6 = pin 8 (en [placa-rp2350-usb-a.md](placa-rp2350-usb-a.md)). Falta
-   confirmar la tolerancia a 5 V en el datasheet del RP2350.
-4. **Medir el MSX.** Con el analizador (o el OWON) capturar el pin 8 durante
-   GTPAD y con un mouse MSX real si hay uno: tiempo entre `OUT` y `IN`, fase
-   inicial del pin 8, cada cuanto lee la BIOS y despues de cuanto tiempo de
-   reposo el mouse reinicia la secuencia.
-5. **Firmware v0.1**: escrito y compilado el 04-nov-2026
-   ([firmware.md](firmware.md)); falta probarlo. Primero en la placa sola (que
-   aparezca el mouse en la consola), despues en el MSX con un programa BASIC
-   que llame a `PAD(12)`, `PAD(13)`, `PAD(14)`.
-6. **Software real**: MSX-DOS 2 con un programa que use mouse, Graph Saurus,
-   juegos con soporte de mouse (Arkanoid no: usa el paddle).
-7. Opcional: protocolo extendido (rueda, botones 3-5).
+3. ~~**Scegliere i pin**~~ Proposta: GPIO0-3 = pin 1-4, GPIO4/5 = pulsanti,
+   GPIO6 = pin 8 (in [placa-rp2350-usb-a.md](placa-rp2350-usb-a.md)). Resta da
+   confermare la tolleranza a 5 V nel datasheet dell'RP2350.
+4. **Misurare l'MSX.** Con l'analizzatore (o l'OWON) catturare il pin 8 durante
+   GTPAD e, se se ne ha uno, con un vero mouse MSX: tempo tra `OUT` e `IN`, fase
+   iniziale del pin 8, ogni quanto legge il BIOS e dopo quanto tempo di riposo
+   il mouse riavvia la sequenza.
+5. **Firmware v0.1**: scritto e compilato il 04-nov-2026
+   ([firmware.md](firmware.md)); resta da provarlo. Prima sulla scheda da sola
+   (che il mouse compaia nella console), poi sull'MSX con un programma BASIC
+   che chiami `PAD(12)`, `PAD(13)`, `PAD(14)`.
+6. **Software reale**: MSX-DOS 2 con un programma che usi il mouse, Graph
+   Saurus, giochi con supporto mouse (Arkanoid no: usa il paddle).
+7. Opzionale: protocollo esteso (rotella, pulsanti 3-5).
 
-## Preguntas abiertas
+## Domande aperte
 
-- Alimentar todo desde el pin 5 del joystick: cuanta corriente da el MSX por ese
-  pin y cuanto consume la placa + un mouse USB (los opticos modernos ~20-100 mA).
-  Si no alcanza, alimentar por el USB-C. VSYS esta unido directo al VBUS del
-  USB-C: hace falta un diodo entre el pin 5 y VSYS para poder programar con el
-  MSX conectado.
-- Si se alimenta por USB-C y el MSX esta apagado, que no se alimente el MSX por
-  los GPIO (open-drain lo evita en las salidas; revisar el pin 8).
-- Tolerancia a 5 V real del RP2350 en el pin 8 (datasheet, seccion GPIO).
-- Que hacer con mouse con reporte no-boot (report protocol): TinyUSB pide boot
-  protocol por defecto; si algun mouse no lo soporta, parsear el descriptor.
-- Si conviene ademas un modo **joystick** (mouse → direcciones) para juegos sin
-  soporte de mouse.
+- Alimentare tutto dal pin 5 del joystick: quanta corrente fornisce l'MSX su
+  quel pin e quanto consumano la scheda + un mouse USB (gli ottici moderni
+  ~20-100 mA). Se non basta, alimentare dall'USB-C. VSYS è collegato
+  direttamente al VBUS dell'USB-C: serve un diodo tra il pin 5 e VSYS per poter
+  programmare con l'MSX collegato.
+- Se si alimenta dall'USB-C e l'MSX è spento, evitare che l'MSX venga alimentato
+  tramite i GPIO (l'open-drain lo evita sulle uscite; controllare il pin 8).
+- Tolleranza reale a 5 V dell'RP2350 sul pin 8 (datasheet, sezione GPIO).
+- Che fare con i mouse con report non-boot (report protocol): TinyUSB richiede
+  per default il boot protocol; se qualche mouse non lo supporta, bisogna
+  analizzare il descrittore.
+- Se conviene aggiungere anche una modalità **joystick** (mouse → direzioni)
+  per i giochi senza supporto mouse.
 
-## Referencias
+## Riferimenti
 
 - Waveshare wiki: https://www.waveshare.com/wiki/RP2350-USB-A
 - CNX Software: https://www.cnx-software.com/2025/02/03/rp2350-usb-a-raspberry-pi-rp2350-board-usb-type-a-port-pio-implementation/

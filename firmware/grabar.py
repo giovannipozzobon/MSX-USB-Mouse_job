@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Graba el firmware en la RP2350-USB-A por el USB-C, sin el boton BOOT.
+"""Programma il firmware sulla RP2350-USB-A tramite l'USB-C, senza il pulsante BOOT.
 
-    python grabar.py                      graba build/msx_usb_mouse.uf2
-    python grabar.py otro.uf2             otro archivo (de build/, o una ruta)
-    python grabar.py -p COM5              si hay mas de una placa conectada
+    python grabar.py                      programma build/msx_usb_mouse.uf2
+    python grabar.py altro.uf2            altro file (da build/, o un percorso)
+    python grabar.py -p COM5              se sono collegate più schede
 
-Abre el puerto de la consola a 1200 baudios: el pico-sdk lo toma como pedido
-de reinicio en BOOTSEL (PICO_ENABLE_USB_RESET_VIA_BAUD_RATE, activo por
-omision). Espera la unidad RP2350, copia el .uf2 y la placa arranca sola con el
-firmware nuevo. Si la placa ya esta en BOOTSEL, copia directamente. Si el
-firmware esta colgado no contesta al pedido: hace falta el boton.
+Apre la porta della console a 1200 baud: il pico-sdk la interpreta come
+richiesta di riavvio in BOOTSEL (PICO_ENABLE_USB_RESET_VIA_BAUD_RATE, attivo
+per default). Attende l'unità RP2350, copia il .uf2 e la scheda si avvia da
+sola con il nuovo firmware. Se la scheda è già in BOOTSEL, copia direttamente.
+Se il firmware è bloccato non risponde alla richiesta: serve il pulsante.
 
-Necesita pyserial (pip install pyserial).
+Richiede pyserial (pip install pyserial).
 """
 import argparse
 import os
@@ -23,7 +23,7 @@ try:
     import serial
     from serial.tools import list_ports
 except ImportError:
-    sys.exit("Falta pyserial: pip install pyserial")
+    sys.exit("Manca pyserial: pip install pyserial")
 
 VID_RPI = 0x2E8A
 ETIQUETA = "RP2350"
@@ -31,17 +31,17 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 
 
 def unidad_bootsel():
-    """La raiz de la unidad RP2350, o None."""
+    """La radice dell'unità RP2350, oppure None."""
     if os.name == "nt":
         import ctypes
         k32 = ctypes.windll.kernel32
-        k32.SetErrorMode(1)     # sin cartelitos por lectoras vacias
+        k32.SetErrorMode(1)     # senza finestre di errore per lettori vuoti
         mascara = k32.GetLogicalDrives()
         for i in range(26):
             if not mascara & (1 << i):
                 continue
             raiz = chr(65 + i) + ":\\"
-            if k32.GetDriveTypeW(raiz) != 2:        # removible
+            if k32.GetDriveTypeW(raiz) != 2:        # rimovibile
                 continue
             nombre = ctypes.create_unicode_buffer(64)
             if k32.GetVolumeInformationW(raiz, nombre, 64, None, None, None, None, 0) \
@@ -71,17 +71,17 @@ def esperar(condicion, segundos):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Graba el firmware en la RP2350-USB-A por USB.")
+    ap = argparse.ArgumentParser(description="Programma il firmware sulla RP2350-USB-A via USB.")
     ap.add_argument("archivo", nargs="?", default="msx_usb_mouse.uf2",
-                    help="el .uf2 (de build/ si no es una ruta existente)")
-    ap.add_argument("-p", "--puerto", help="puerto COM de la placa")
+                    help="il .uf2 (da build/ se non è un percorso esistente)")
+    ap.add_argument("-p", "--puerto", help="porta COM della scheda")
     a = ap.parse_args()
 
     archivo = a.archivo
     if not os.path.exists(archivo):
         archivo = os.path.join(AQUI, "build", a.archivo)
     if not os.path.exists(archivo):
-        sys.exit(f"No encontrado: {archivo} (compilar primero)")
+        sys.exit(f"Non trovato: {archivo} (compilare prima)")
 
     unidad = unidad_bootsel()
     if not unidad:
@@ -89,33 +89,33 @@ def main():
         if not puerto:
             puertos = puertos_pico()
             if not puertos:
-                sys.exit("No se ve la placa por USB (ni su puerto COM ni la unidad RP2350)")
+                sys.exit("La scheda non è visibile via USB (né la sua porta COM né l'unità RP2350)")
             if len(puertos) > 1:
-                sys.exit(f"Hay varias placas ({', '.join(puertos)}): elegir una con -p")
+                sys.exit(f"Ci sono più schede ({', '.join(puertos)}): sceglierne una con -p")
             puerto = puertos[0]
 
-        print(f"Reiniciando la placa de {puerto} en BOOTSEL...")
+        print(f"Riavvio della scheda su {puerto} in BOOTSEL...")
         try:
             serial.Serial(puerto, 1200).close()
         except serial.SerialException:
-            pass    # el dispositivo puede desaparecer antes de cerrar: no es un error
+            pass    # il dispositivo può sparire prima della chiusura: non è un errore
 
         unidad = esperar(unidad_bootsel, 15)
         if not unidad:
-            sys.exit("La unidad RP2350 no aparecio: el firmware no atendio el pedido "
-                     "(usar el boton BOOTSEL)")
+            sys.exit("L'unità RP2350 non è comparsa: il firmware non ha gestito la richiesta "
+                     "(usare il pulsante BOOTSEL)")
 
-    print(f"Copiando {os.path.basename(archivo)} a {unidad}...")
+    print(f"Copia di {os.path.basename(archivo)} su {unidad}...")
     shutil.copyfile(archivo, os.path.join(unidad, os.path.basename(archivo)))
 
-    # Al terminar la copia la placa se reinicia con el firmware nuevo
+    # Al termine della copia la scheda si riavvia con il nuovo firmware
     if not esperar(lambda: not unidad_bootsel(), 15):
-        sys.exit("La unidad RP2350 sigue ahi: la copia no se completo?")
+        sys.exit("L'unità RP2350 è ancora presente: la copia non è stata completata?")
     nuevos = esperar(puertos_pico, 15)
     if nuevos:
-        print(f"Listo: la placa arranco con el firmware nuevo, consola en {nuevos[0]}.")
+        print(f"Fatto: la scheda si è avviata con il nuovo firmware, console su {nuevos[0]}.")
     else:
-        print("Grabado. La consola USB todavia no aparecio.")
+        print("Programmato. La console USB non è ancora comparsa.")
 
 
 if __name__ == "__main__":

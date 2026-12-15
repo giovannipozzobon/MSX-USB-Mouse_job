@@ -1,81 +1,82 @@
-# Protocolo del mouse MSX
+# Protocollo del mouse MSX
 
-Fuentes: [MSX wiki, Mouse/Trackball](https://www.msx.org/wiki/Mouse/Trackball),
-hilos de msx.org ("Use ~10€ to connect modern mouse to MSX", "MSX mouse
-details"). Lo que no tiene fuente esta marcado como *a verificar*.
+Fonti: [MSX wiki, Mouse/Trackball](https://www.msx.org/wiki/Mouse/Trackball),
+thread di msx.org ("Use ~10€ to connect modern mouse to MSX", "MSX mouse
+details"). Ciò che non ha una fonte è segnato come *da verificare*.
 
-## Puerto de joystick (DE-9 macho en el MSX)
+## Porta joystick (DE-9 maschio sull'MSX)
 
-| Pin | Joystick | Mouse | Sentido (visto desde el MSX) |
+| Pin | Joystick | Mouse | Direzione (vista dall'MSX) |
 |---|---|---|---|
-| 1 | Arriba | D0 del nibble | entrada (pull-up) |
-| 2 | Abajo | D1 | entrada (pull-up) |
-| 3 | Izquierda | D2 | entrada (pull-up) |
-| 4 | Derecha | D3 | entrada (pull-up) |
-| 5 | +5 V | +5 V | alimentacion |
-| 6 | Disparo A | Boton izquierdo | entrada (pull-up), activo en 0 |
-| 7 | Disparo B | Boton derecho | entrada (pull-up), activo en 0 |
-| 8 | Salida | **Strobe / reloj** | salida del MSX (PSG R15) |
+| 1 | Su | D0 del nibble | ingresso (pull-up) |
+| 2 | Giù | D1 | ingresso (pull-up) |
+| 3 | Sinistra | D2 | ingresso (pull-up) |
+| 4 | Destra | D3 | ingresso (pull-up) |
+| 5 | +5 V | +5 V | alimentazione |
+| 6 | Fuoco A | Pulsante sinistro | ingresso (pull-up), attivo a 0 |
+| 7 | Fuoco B | Pulsante destro | ingresso (pull-up), attivo a 0 |
+| 8 | Uscita | **Strobe / clock** | uscita dell'MSX (PSG R15) |
 | 9 | GND | GND | |
 
-Los pines 1-4, 6, 7 se leen en el registro 14 del PSG; el pin 8 se maneja con el
-registro 15 (bit 4 para el puerto 1, bit 5 para el puerto 2). Asignacion de D0-D3
-a pines 1-4: *a verificar* contra una rutina de lectura real.
+I pin 1-4, 6, 7 si leggono nel registro 14 del PSG; il pin 8 si pilota con il
+registro 15 (bit 4 per la porta 1, bit 5 per la porta 2). Assegnazione di D0-D3
+ai pin 1-4: *da verificare* con una vera routine di lettura.
 
-Advertencia (wiki): **no conectar un mouse Amiga**, usa el pin 5 para un boton y
-cortocircuita los 5 V del MSX.
+Avvertenza (wiki): **non collegare un mouse Amiga**, usa il pin 5 per un
+pulsante e manda in corto i 5 V dell'MSX.
 
-## Lectura (protocolo original)
+## Lettura (protocollo originale)
 
-Cada cambio de nivel del pin 8 avanza un nibble. El mouse mantiene el nibble
-hasta el proximo cambio. Secuencia de una lectura (lo que hace GTPAD):
+Ogni cambio di livello del pin 8 fa avanzare un nibble. Il mouse mantiene il
+nibble fino al cambio successivo. Sequenza di una lettura (ciò che fa GTPAD):
 
-1. Flanco 1 → nibble alto de **X**
-2. Flanco 2 → nibble bajo de X
-3. Flanco 3 → nibble alto de **Y**
-4. Flanco 4 → nibble bajo de Y
+1. Fronte 1 → nibble alto di **X**
+2. Fronte 2 → nibble basso di X
+3. Fronte 3 → nibble alto di **Y**
+4. Fronte 4 → nibble basso di Y
 
-- X e Y son **desplazamientos con signo de 8 bits** desde la lectura anterior.
-- Convencion de signo (wiki): **X positivo = izquierda, Y positivo = arriba**.
-  Un mouse USB da X positivo a la derecha e Y positivo abajo, asi que hay que
-  **invertir los dos**. *A verificar en una maquina real.*
-- Si el mouse esta quieto devuelve 0. Si no hay nada conectado, los pull-ups dan
-  todos unos (-1, -1) y el puntero se va abajo a la derecha: asi lo "detecta"
-  el software.
-- El mouse **vuelve a empezar la secuencia** (desde X alto) si el pin 8 queda
-  quieto un tiempo. *A verificar el valor exacto*; los adaptadores existentes
-  (codigo Arduino de NYYRIKKI) son la mejor referencia. Hay que contemplar
-  tambien la fase inicial del pin 8 (si la secuencia empieza en flanco de
-  bajada o de subida).
+- X e Y sono **spostamenti con segno a 8 bit** rispetto alla lettura
+  precedente.
+- Convenzione del segno (wiki): **X positivo = sinistra, Y positivo = su**.
+  Un mouse USB dà X positivo a destra e Y positivo in giù, quindi bisogna
+  **invertire entrambi**. *Da verificare su una macchina reale.*
+- Se il mouse è fermo restituisce 0. Se non c'è nulla collegato, i pull-up
+  danno tutti uno (-1, -1) e il puntatore va in basso a destra: così lo
+  "rileva" il software.
+- Il mouse **riparte con la sequenza** (da X alto) se il pin 8 resta fermo per
+  un certo tempo. *Da verificare il valore esatto*; gli adattatori esistenti
+  (codice Arduino di NYYRIKKI) sono il miglior riferimento. Bisogna considerare
+  anche la fase iniziale del pin 8 (se la sequenza parte su fronte di discesa o
+  di salita).
 
-## Protocolo extendido (opcional, para mas adelante)
+## Protocollo esteso (opzionale, per più avanti)
 
-Despues de X e Y, dos bytes mas:
+Dopo X e Y, altri due byte:
 
-- Byte 3: nibble alto = ID (bits 7-6 = `00` para identificacion de mouse BIOS,
-  bits 5-4 = `01` para protocolo extendido); nibble bajo = botones
-  (bit 0 = boton 3/rueda, bit 1 = boton 4, bit 2 = boton 5).
-- Byte 4: delta de la **rueda** (Z), con signo, positivo = arriba.
-- Minimo entre flancos: **0,18 ms**.
-- Si los bytes 3 y 4 no se leen dentro de **3 ms** desde el byte 1, en la
-  siguiente lectura se vuelve a mandar el byte 1 (compatibilidad con software
-  viejo que solo lee 4 nibbles).
+- Byte 3: nibble alto = ID (bit 7-6 = `00` per l'identificazione del mouse da
+  parte del BIOS, bit 5-4 = `01` per il protocollo esteso); nibble basso =
+  pulsanti (bit 0 = pulsante 3/rotella, bit 1 = pulsante 4, bit 2 = pulsante 5).
+- Byte 4: delta della **rotella** (Z), con segno, positivo = su.
+- Minimo tra i fronti: **0,18 ms**.
+- Se i byte 3 e 4 non vengono letti entro **3 ms** dal byte 1, nella lettura
+  successiva si rinvia il byte 1 (compatibilità con il vecchio software che
+  legge solo 4 nibble).
 
-## Trackball (para diferenciar, no lo emulamos)
+## Trackball (per distinguere, non lo emuliamo)
 
-El trackball usa el pin 8 para elegir eje y entrega un nibble de "angulo"; sus
-contadores se reinician en 8 en vez de 0, y la BIOS usa eso para distinguirlo
-del mouse.
+Il trackball usa il pin 8 per scegliere l'asse e fornisce un nibble di
+"angolo"; i suoi contatori si azzerano a 8 anziché a 0, e il BIOS lo usa per
+distinguerlo dal mouse.
 
-## Que tiene que hacer el firmware
+## Cosa deve fare il firmware
 
-- Acumular dx, dy de los reportes HID (pueden llegar varios entre lecturas del
-  MSX) y **saturar** a -128..127.
-- En el flanco 1 de una secuencia nueva: congelar `X = -dx`, `Y = -dy` y
-  restarlos del acumulador (lo que no entro en 8 bits queda para la proxima).
-- Botones: izquierdo → pin 6 en 0, derecho → pin 7 en 0, en todo momento (no
-  dependen del strobe).
-- Responder rapido: el MSX lee el nibble pocos microsegundos despues de mover el
-  pin 8 (la rutina de la BIOS espera muy poco entre `OUT` y `IN`). Por eso la
-  idea es resolverlo con **PIO** (o IRQ de GPIO en el nucleo 1), no en el lazo
-  de USB.
+- Accumulare dx, dy dei report HID (ne possono arrivare diversi tra una lettura
+  e l'altra dell'MSX) e **saturare** a -128..127.
+- Sul fronte 1 di una nuova sequenza: congelare `X = -dx`, `Y = -dy` e
+  sottrarli dall'accumulatore (ciò che non entra in 8 bit resta per la prossima).
+- Pulsanti: sinistro → pin 6 a 0, destro → pin 7 a 0, in ogni momento (non
+  dipendono dallo strobe).
+- Rispondere in fretta: l'MSX legge il nibble pochi microsecondi dopo aver
+  mosso il pin 8 (la routine del BIOS attende pochissimo tra `OUT` e `IN`). Per
+  questo l'idea è risolverlo con la **PIO** (o IRQ GPIO sul core 1), non nel
+  ciclo USB.

@@ -1,7 +1,7 @@
-// Lado USB: host por PIO en el USB-A, mouse en modo boot.
+// Lato USB: host tramite PIO sull'USB-A, mouse in modalità boot.
 //
-// En modo boot el reporte del mouse es fijo (botones, X, Y, rueda), sin
-// descriptor que interpretar. Los mouse que no lo soportan quedan para despues
+// In modalità boot il report del mouse è fisso (pulsanti, X, Y, rotella), senza
+// descrittore da interpretare. I mouse che non la supportano restano per dopo
 // (docs/plan.md).
 
 #include <stdio.h>
@@ -24,7 +24,7 @@ void usb_init(void)
 
 void usb_tarea(void)
 {
-    tud_task();     // consola (USB-C)
+    tud_task();     // console (USB-C)
     tuh_task();     // mouse (USB-A)
 }
 
@@ -51,7 +51,7 @@ void tuh_hid_umount_cb(uint8_t dev, uint8_t inst)
 {
     printf("USB: desconectado dir %u inst %u\n", dev, inst);
     msx_botones(false, false);
-    // TinyUSB llama antes de borrar la interfaz: el protocolo todavia esta.
+    // TinyUSB chiama prima di cancellare l'interfaccia: il protocollo c'è ancora.
     if (tuh_hid_interface_protocol(dev, inst) == HID_ITF_PROTOCOL_MOUSE)
         led_mouse(false);
 }
@@ -64,8 +64,8 @@ void tuh_hid_report_received_cb(uint8_t dev, uint8_t inst, uint8_t const *rep, u
     if (largo >= 3) {
         hid_mouse_report_t const *m = (hid_mouse_report_t const *)rep;
 
-        // Boton del medio (la rueda): cambia la escala al apretarlo. El MSX
-        // no lo ve.
+        // Pulsante centrale (la rotella): cambia la scala quando viene premuto.
+        // L'MSX non lo vede.
         bool medio = m->buttons & MOUSE_BUTTON_MIDDLE;
         if (medio && !medio_antes) {
             uint8_t num, den;

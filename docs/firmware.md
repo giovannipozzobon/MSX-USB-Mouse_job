@@ -1,113 +1,114 @@
 # Firmware 0.3
 
-Primer esqueleto (04-nov-2026). **Compila; no esta probado en la placa ni en
-un MSX.**
+Primo scheletro (04-nov-2026). **Compila; non è stato provato sulla scheda né
+su un MSX.**
 
-## Compilar y cargar
+## Compilare e caricare
 
 ```
 cd firmware
-.\build.ps1            # o .\build.ps1 -Clean
+.\build.ps1            # oppure .\build.ps1 -Clean
 ```
 
-Sale `firmware/build/msx_usb_mouse.uf2`. Para cargarlo, con la placa enchufada
-por el USB-C:
+Produce `firmware/build/msx_usb_mouse.uf2`. Per caricarlo, con la scheda
+collegata tramite l'USB-C:
 
 ```
-python grabar.py       # necesita pyserial (pip install pyserial)
+python grabar.py       # richiede pyserial (pip install pyserial)
 ```
 
-Abre la consola a 1200 baudios, la placa se reinicia sola en BOOTSEL, copia el
-`.uf2` a la unidad RP2350 y espera que vuelva la consola. Lo tiene que atender
-el firmware que ya esta cargado: la primera vez (o si quedo colgado) hay que
-hacerlo a mano, manteniendo BOOT, apretando RESET, soltando BOOT y copiando el
-`.uf2` a la unidad que aparece (o corriendo `grabar.py`, que si ya ve la unidad
-copia directo).
+Apre la console a 1200 baud, la scheda si riavvia da sola in BOOTSEL, copia il
+`.uf2` sull'unità RP2350 e attende che la console ritorni. Deve gestirlo il
+firmware già caricato: la prima volta (o se si è bloccato) bisogna farlo a
+mano, tenendo premuto BOOT, premendo RESET, rilasciando BOOT e copiando il
+`.uf2` sull'unità che compare (oppure eseguendo `grabar.py`, che se vede già
+l'unità copia direttamente).
 
-Al linkear `tinyusb_host` el SDK apaga ese reinicio por 1200 baudios; se prende
-con `PICO_ENABLE_USB_RESET_VIA_BAUD_RATE=1` en `CMakeLists.txt`.
+Collegando `tinyusb_host` l'SDK disattiva quel riavvio a 1200 baud; si riattiva
+con `PICO_ENABLE_USB_RESET_VIA_BAUD_RATE=1` in `CMakeLists.txt`.
 
-Usa el bundle de `~/.pico-sdk` (SDK 2.3.0, GCC 14.2), igual que `MSX-SDF-Pico`.
-Pico-PIO-USB **0.7.3** esta copiado en `firmware/lib/Pico-PIO-USB` (sin `.git`
-ni ejemplos) porque el SDK no lo trae.
+Usa il bundle di `~/.pico-sdk` (SDK 2.3.0, GCC 14.2), come `MSX-SDF-Pico`.
+Pico-PIO-USB **0.7.3** è copiato in `firmware/lib/Pico-PIO-USB` (senza `.git`
+né esempi) perché l'SDK non lo include.
 
-## Como esta armado
+## Com'è strutturato
 
-| Archivo | Que hace |
+| File | Cosa fa |
 |---|---|
-| `src/pines.h` | GPIO del MSX y del USB-A, reloj de 120 MHz |
-| `src/main.c` | Arranque: reloj, consola, PIO del MSX, nucleo 1, host USB |
-| `src/usb.c` | Host USB por PIO; mouse en modo boot; consola del USB-C |
-| `src/msx.c` | Acumulado del movimiento, botones, lazo del nucleo 1 |
-| `src/led.c`, `src/led.pio` | LED WS2812B (GPIO16, PIO1): escala y actividad |
-| `src/msx.pio` | Sigue el pin 8 y saca los 4 nibbles |
-| `grabar.py` | Graba el `.uf2` por el USB-C sin tocar los botones |
-| `src/tusb_config.h` | TinyUSB: device CDC en el rhport 0, host PIO en el rhport 1 |
+| `src/pines.h` | GPIO dell'MSX e dell'USB-A, clock a 120 MHz |
+| `src/main.c` | Avvio: clock, console, PIO dell'MSX, core 1, host USB |
+| `src/usb.c` | Host USB tramite PIO; mouse in modalità boot; console dell'USB-C |
+| `src/msx.c` | Accumulo del movimento, pulsanti, ciclo del core 1 |
+| `src/led.c`, `src/led.pio` | LED WS2812B (GPIO16, PIO1): scala e attività |
+| `src/msx.pio` | Segue il pin 8 ed emette i 4 nibble |
+| `grabar.py` | Programma il `.uf2` tramite l'USB-C senza toccare i pulsanti |
+| `src/tusb_config.h` | TinyUSB: device CDC sul rhport 0, host PIO sul rhport 1 |
 
-- **Nucleo 0**: `tud_task()` (consola) y `tuh_task()` (mouse) en el lazo
-  principal. Cada reporte del mouse se escala (ver abajo), suma a dos totales
-  de 32 bits y actualiza los botones (GPIO4/5 en open-drain, directo, sin
-  pasar por la PIO).
-- **Nucleo 1**: espera activa, sin interrupciones, en RAM. Cuando la PIO
-  avisa (IRQ 0) que llego el primer flanco de una lectura, calcula lo que falta
-  entregar, lo satura a -127..127, le cambia el signo (convencion MSX) y manda
-  los 4 nibbles por la FIFO. Lo que pasa de 127 **se descarta**: si quedara
-  pendiente (asi era la 0.1), despues de un movimiento rapido el cursor sigue
-  andando con la mano quieta.
-- **PIO2, SM0**: cada flanco del pin 8 saca el nibble siguiente. Si el pin 8
-  queda quieto mas de `TIEMPO_REINICIO_US` (1 ms, provisional; el corte real
-  cae entre 1 y 1,5 ms), la proxima lectura vuelve a empezar por X alto.
+- **Core 0**: `tud_task()` (console) e `tuh_task()` (mouse) nel ciclo
+  principale. Ogni report del mouse viene scalato (vedi sotto), sommato a due
+  totali a 32 bit e aggiorna i pulsanti (GPIO4/5 in open-drain, direttamente,
+  senza passare dalla PIO).
+- **Core 1**: attesa attiva, senza interrupt, in RAM. Quando la PIO segnala
+  (IRQ 0) che è arrivato il primo fronte di una lettura, calcola ciò che resta
+  da consegnare, lo satura a -127..127, ne inverte il segno (convenzione MSX) e
+  invia i 4 nibble tramite la FIFO. Ciò che supera 127 **viene scartato**: se
+  restasse in sospeso (come nella 0.1), dopo un movimento rapido il cursore
+  continuerebbe a muoversi a mano ferma.
+- **PIO2, SM0**: ogni fronte del pin 8 emette il nibble successivo. Se il pin 8
+  resta fermo per più di `TIEMPO_REINICIO_US` (1 ms, provvisorio; il limite
+  reale cade tra 1 e 1,5 ms), la lettura successiva riparte da X alto.
   Pico-PIO-USB usa PIO0.
-- **Open-drain**: los datos se manejan con `pindirs` y la OE invertida por el
-  override del GPIO; el valor de salida queda siempre en 0. Nunca se sacan
-  3,3 V hacia el MSX.
-- Reloj a 120 MHz: Pico-PIO-USB necesita un multiplo de 12 MHz.
+- **Open-drain**: i dati si pilotano con `pindirs` e l'OE invertita tramite
+  l'override del GPIO; il valore di uscita resta sempre 0. Non vengono mai
+  emessi 3,3 V verso l'MSX.
+- Clock a 120 MHz: Pico-PIO-USB richiede un multiplo di 12 MHz.
 
-## Escala del movimiento (0.2)
+## Scala del movimento (0.2)
 
-Un mouse USB tiene muchas mas cuentas por centimetro que uno MSX de bolita, y
-en la 0.1 el cursor era muy brusco. Ahora cada cuenta USB se multiplica por una
-fraccion (tabla `escalas` en `msx.c`: 1/1, 1/2, 1/3, 1/4; arranca en 1/2). El
-resto de la division se guarda por eje, asi los movimientos lentos no se
-pierden. El **boton del medio (la rueda)** pasa a la escala siguiente y la
-consola muestra `Escala n: a/b`. No se guarda: al reiniciar vuelve a 1/2.
+Un mouse USB ha molti più conteggi per centimetro di un mouse MSX a sfera, e
+nella 0.1 il cursore era troppo brusco. Ora ogni conteggio USB viene
+moltiplicato per una frazione (tabella `escalas` in `msx.c`: 1/1, 1/2, 1/3,
+1/4; parte da 1/2). Il resto della divisione viene conservato per asse, così i
+movimenti lenti non si perdono. Il **pulsante centrale (la rotella)** passa
+alla scala successiva e la console mostra `Escala n: a/b`. Non viene salvata:
+al riavvio torna a 1/2.
 
 ## LED (0.3)
 
-El WS2812B de la placa (GPIO16) va por PIO1: PIO0 es de Pico-PIO-USB y PIO2
-del MSX. El color dice la escala; mientras llegan movimientos o botones del
-mouse parpadea (60 ms prendido, 60 apagado) y sigue asi 150 ms despues del
-ultimo.
+Il WS2812B della scheda (GPIO16) usa PIO1: PIO0 è di Pico-PIO-USB e PIO2
+dell'MSX. Il colore indica la scala; mentre arrivano movimenti o pulsanti dal
+mouse lampeggia (60 ms acceso, 60 spento) e continua così per 150 ms dopo
+l'ultimo.
 
-| LED | Estado |
+| LED | Stato |
 |---|---|
-| Blanco tenue | Sin mouse |
-| Rojo | Escala 1/1 |
-| Verde | Escala 1/2 (al arrancar) |
-| Azul | Escala 1/3 |
-| Violeta | Escala 1/4 |
+| Bianco tenue | Nessun mouse |
+| Rosso | Scala 1/1 |
+| Verde | Scala 1/2 (all'avvio) |
+| Blu | Scala 1/3 |
+| Viola | Scala 1/4 |
 
-Brillo bajo a proposito (tabla `colores` en `led.c`).
+Luminosità bassa di proposito (tabella `colores` in `led.c`).
 
-## Consola (USB-C)
+## Console (USB-C)
 
-- Al conectar un dispositivo: `USB: HID vvvv:pppp ... mouse` (o lo ignora si es
-  teclado o no tiene protocolo boot).
-- Mientras el MSX lee el mouse: `MSX: N lecturas/s` una vez por segundo.
+- Quando si collega un dispositivo: `USB: HID vvvv:pppp ... mouse` (oppure lo
+  ignora se è una tastiera o non ha protocollo boot).
+- Mentre l'MSX legge il mouse: `MSX: N lecturas/s` una volta al secondo.
 
-## Supuestos a confirmar en el hardware
+## Ipotesi da confermare sull'hardware
 
-- Que cada flanco, en cualquier sentido, avanza un nibble, y el orden
-  X alto, X bajo, Y alto, Y bajo.
-- El signo: X positivo = izquierda, Y positivo = arriba.
-- El tiempo de reinicio de la secuencia.
-- Que D0-D3 van en los pines 1-4 en ese orden.
-- Que la consola por USB-C y el host por PIO convivan bien en el nucleo 0
-  (no hay ejemplo del SDK con `pico_stdio_usb` + host PIO; esta armado leyendo
+- Che ogni fronte, in qualsiasi direzione, faccia avanzare un nibble, e
+  l'ordine X alto, X basso, Y alto, Y basso.
+- Il segno: X positivo = sinistra, Y positivo = su.
+- Il tempo di reinizializzazione della sequenza.
+- Che D0-D3 siano sui pin 1-4 in quest'ordine.
+- Che la console sull'USB-C e l'host PIO convivano bene sul core 0 (non c'è un
+  esempio dell'SDK con `pico_stdio_usb` + host PIO; è stato costruito leggendo
   `stdio_usb.c`).
 
-## Lo que falta
+## Cosa manca
 
-- Mouse que solo hablan *report protocol* (hay que leer el descriptor).
-- Protocolo extendido (rueda, botones 3-5).
-- Modo joystick.
+- Mouse che parlano solo *report protocol* (bisogna leggere il descrittore).
+- Protocollo esteso (rotella, pulsanti 3-5).
+- Modalità joystick.

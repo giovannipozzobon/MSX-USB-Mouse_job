@@ -1,19 +1,19 @@
-; MOUSETST.COM - prueba del mouse MSX desde MSX-DOS
+; MOUSETST.COM - test del mouse MSX da MSX-DOS
 ;
-; Entra en SCREEN 2, lee el mouse directo por el PSG (sirve en MSX1 y MSX2),
-; mueve un cursor (sprite 0) y dibuja con los botones:
-;   boton izquierdo = dibuja, boton derecho = borra
-; Teclas: ESC sale, C borra, P cambia de puerto, I invierte los ejes,
-;         1-9 color de la pluma.
-; Abajo muestra el puerto, los bytes crudos X/Y leidos (en hex), los botones
-; y la posicion. Sin mouse conectado se leen FF FF (pull-ups).
+; Entra in SCREEN 2, legge il mouse direttamente dal PSG (va bene su MSX1 e
+; MSX2), muove un cursore (sprite 0) e disegna con i pulsanti:
+;   pulsante sinistro = disegna, pulsante destro = cancella
+; Tasti: ESC esce, C cancella, P cambia porta, I inverte gli assi,
+;        1-9 colore della penna.
+; In basso mostra la porta, i byte grezzi X/Y letti (in esadecimale), i
+; pulsanti e la posizione. Senza mouse collegato si legge FF FF (pull-up).
 ;
-; Ensamblar con sjasmplus: sjasmplus mousetst.asm
+; Assemblare con sjasmplus: sjasmplus mousetst.asm
 
 	output	"MOUSETST.COM"
 	org	100h
 
-; --- BIOS (por CALSLT) y variables del sistema
+; --- BIOS (tramite CALSLT) e variabili di sistema
 RDSLT	equ	000Ch
 CALSLT	equ	001Ch
 CGTABL	equ	0004h
@@ -25,17 +25,17 @@ GETPNT	equ	0F3FAh
 PUTPNT	equ	0F3F8h
 KEYBUF	equ	0FBF0h
 
-; --- VRAM de SCREEN 2
+; --- VRAM di SCREEN 2
 PATTBL	equ	0000h
 COLTBL	equ	2000h
 SPRATR	equ	1B00h
 SPRPAT	equ	3800h
 
-MAXY	equ	175		; dibujo en las filas de caracteres 0-21
+MAXY	equ	175		; disegno nelle righe di caratteri 0-21
 HELPROW	equ	22
 STATROW	equ	23
 
-; --- espera despues de mover el pin 8 (vueltas de DJNZ, ~3,6 us c/u)
+; --- attesa dopo aver mosso il pin 8 (giri di DJNZ, ~3,6 us ciascuno)
 WAIT1	equ	10
 WAIT2	equ	30
 
@@ -43,23 +43,23 @@ start:
 	ld	a,2
 	ld	ix,CHGMOD
 	call	bios
-	ld	hl,PATTBL		; patrones en 0
+	ld	hl,PATTBL		; pattern a 0
 	ld	bc,1800h
 	xor	a
 	ld	ix,FILVRM
 	call	bios
-	ld	hl,COLTBL		; blanco sobre negro
+	ld	hl,COLTBL		; bianco su nero
 	ld	bc,1600h
 	ld	a,0F1h
 	ld	ix,FILVRM
 	call	bios
-	ld	hl,COLTBL+HELPROW*256	; dos filas de texto: blanco sobre azul
+	ld	hl,COLTBL+HELPROW*256	; due righe di testo: bianco su blu
 	ld	bc,0200h
 	ld	a,0F4h
 	ld	ix,FILVRM
 	call	bios
-	; LDIRVM no sirve: con CALSLT la pagina 0 es la ROM y leeria de ahi
-	ld	hl,SPRPAT		; patron del cursor (32 bytes: sirve en 8x8 y 16x16)
+	; LDIRVM non va bene: con CALSLT la pagina 0 è la ROM e leggerebbe da lì
+	ld	hl,SPRPAT		; pattern del cursore (32 byte: va bene in 8x8 e 16x16)
 	ld	de,sprite
 	ld	b,32
 	call	vcopy
@@ -68,7 +68,7 @@ start:
 	ld	b,5
 	call	vcopy
 	di
-	ld	a,1			; borde negro (R#7)
+	ld	a,1			; bordo nero (R#7)
 	out	(99h),a
 	ld	a,87h
 	out	(99h),a
@@ -77,7 +77,7 @@ start:
 	ld	hl,help
 	ld	de,HELPROW*256
 	call	print
-	ld	hl,(PUTPNT)		; vaciar el buffer de teclado
+	ld	hl,(PUTPNT)		; svuotare il buffer della tastiera
 	ld	(GETPNT),hl
 
 mainloop:
@@ -154,7 +154,7 @@ quit:
 	ld	c,0
 	jp	0005h
 
-; Llama a la rutina de BIOS en IX (slot principal)
+; Chiama la routine del BIOS in IX (slot principale)
 bios:
 	ld	iy,(EXPTBL-1)
 	call	CALSLT
@@ -164,10 +164,10 @@ bios:
 ; ---------------------------------------------------------------------------
 ; Mouse
 
-; Lee el mouse del puerto elegido: rawx, rawy, buttons (bit 4 = izq,
-; bit 5 = der, activos en 0)
+; Legge il mouse della porta scelta: rawx, rawy, buttons (bit 4 = sin,
+; bit 5 = des, attivi a 0)
 readmouse:
-	ld	de,(psgval)		; D = valor de R#15, E = bit del pin 8
+	ld	de,(psgval)		; D = valore di R#15, E = bit del pin 8
 	ld	b,WAIT2
 	call	.nib
 	add	a,a
@@ -194,8 +194,8 @@ readmouse:
 	or	c
 	ld	(rawy),a
 	ret
-; Escribe D en R#15 (con el LED de kana como estaba), alterna el pin 8 para
-; la proxima, espera B vueltas y lee R#14
+; Scrive D in R#15 (con il LED kana com'era), alterna il pin 8 per la
+; prossima, attende B giri e legge R#14
 .nib:
 	di
 	ld	a,15
@@ -215,8 +215,8 @@ readmouse:
 	ei
 	ret
 
-; Lee el mouse y mueve el cursor. Sin invertir: X positivo = izquierda,
-; Y positivo = arriba (convencion del mouse MSX)
+; Legge il mouse e muove il cursore. Senza inversione: X positivo = sinistra,
+; Y positivo = su (convenzione del mouse MSX)
 moveptr:
 	ld	a,(curx)
 	ld	(oldx),a
@@ -241,10 +241,10 @@ moveptr:
 .yok:
 	ld	(cury),a
 	ret
-; A = desplazamiento, HL -> coordenada. Devuelve A = coordenada nueva
-; (0 si quedo negativa) y carry si paso de 255
+; A = spostamento, HL -> coordinata. Restituisce A = nuova coordinata
+; (0 se è risultata negativa) e carry se ha superato 255
 .axis:
-	ld	e,a			; DE = desplazamiento con signo
+	ld	e,a			; DE = spostamento con segno
 	add	a,a
 	sbc	a,a
 	ld	d,a
@@ -254,7 +254,7 @@ moveptr:
 	ld	a,(invert)
 	or	a
 	jr	nz,.add
-	sbc	hl,de			; carry en 0 por el OR
+	sbc	hl,de			; carry a 0 per via dell'OR
 	jr	.clamp
 .add:
 	add	hl,de
@@ -271,11 +271,11 @@ moveptr:
 	xor	a
 	ret
 
-; Dibuja (izq) o borra (der) una linea desde la posicion anterior
+; Disegna (sin) o cancella (des) una linea dalla posizione precedente
 drawbtn:
 	ld	a,(buttons)
 	cpl
-	and	30h			; 1 = apretado
+	and	30h			; 1 = premuto
 	ld	b,a
 	ld	a,(prevbtn)
 	ld	c,a
@@ -283,7 +283,7 @@ drawbtn:
 	ld	(prevbtn),a
 	or	a
 	ret	z
-	and	c			; ya estaba apretado: linea desde la anterior
+	and	c			; era già premuto: linea dalla precedente
 	ld	a,(oldx)
 	ld	h,a
 	ld	a,(oldy)
@@ -303,7 +303,7 @@ drawbtn:
 	ld	a,(cury)
 	ld	(ly1),a
 	ld	a,b
-	and	10h			; izquierdo tiene prioridad
+	and	10h			; il sinistro ha priorità
 	ld	a,0
 	jr	nz,.mode
 	inc	a
@@ -311,7 +311,7 @@ drawbtn:
 	ld	(erase),a
 	jp	line
 
-; Sprite 0 en el cursor (el sprite se ve una linea mas abajo de su Y)
+; Sprite 0 sul cursore (lo sprite appare una riga sotto la sua Y)
 setspr:
 	ld	hl,SPRATR
 	di
@@ -326,9 +326,9 @@ setspr:
 	ret
 
 ; ---------------------------------------------------------------------------
-; Graficos
+; Grafica
 
-; Linea de (lx0,ly0) a (lx1,ly1), Bresenham
+; Linea da (lx0,ly0) a (lx1,ly1), Bresenham
 line:
 	ld	a,(lx0)
 	ld	b,a
@@ -414,7 +414,7 @@ line:
 	ld	(ly0),a
 	jr	.loop
 
-; Pixel en D = x, E = y. erase = 0 lo prende con pencol, si no lo apaga
+; Pixel in D = x, E = y. erase = 0 lo accende con pencol, altrimenti lo spegne
 plot:
 	ld	a,e
 	cp	MAXY+1
@@ -450,7 +450,7 @@ plot:
 	ld	a,c
 	or	b
 	call	vwrite
-	set	5,h			; + 2000h: tabla de colores
+	set	5,h			; + 2000h: tabella dei colori
 	ld	a,(pencol)
 	call	vwrite
 	ei
@@ -463,19 +463,19 @@ plot:
 	ei
 	ret
 
-; VRAM (HL) -> A. Con interrupciones cortadas
+; VRAM (HL) -> A. Con interrupt disabilitati
 vread:
 	ld	a,l
 	out	(99h),a
 	ld	a,h
 	and	3Fh
 	out	(99h),a
-	ex	(sp),hl			; tiempo para que el VDP traiga el dato
+	ex	(sp),hl			; tempo perché il VDP recuperi il dato
 	ex	(sp),hl
 	in	a,(98h)
 	ret
 
-; A -> VRAM (HL). Con interrupciones cortadas
+; A -> VRAM (HL). Con interrupt disabilitati
 vwrite:
 	push	af
 	call	vsetw
@@ -483,7 +483,7 @@ vwrite:
 	out	(98h),a
 	ret
 
-; Direccion de escritura HL
+; Indirizzo di scrittura HL
 vsetw:
 	ld	a,l
 	out	(99h),a
@@ -493,7 +493,7 @@ vsetw:
 	out	(99h),a
 	ret
 
-; Copia B bytes de RAM (DE) a VRAM (HL)
+; Copia B byte dalla RAM (DE) alla VRAM (HL)
 vcopy:
 	di
 	call	vsetw
@@ -505,7 +505,7 @@ vcopy:
 	ei
 	ret
 
-; Copia los caracteres 32-95 de la ROM (CGTABL) a font
+; Copia i caratteri 32-95 dalla ROM (CGTABL) a font
 loadfont:
 	ld	a,(EXPTBL)
 	ld	hl,CGTABL
@@ -540,7 +540,7 @@ loadfont:
 	ei
 	ret
 
-; Texto en HL (termina en 0) desde la direccion de patrones DE
+; Testo in HL (termina con 0) dall'indirizzo dei pattern DE
 print:
 	ld	a,(hl)
 	or	a
@@ -570,7 +570,7 @@ print:
 	pop	hl
 	jr	print
 
-; Linea de estado: "P1 X=FB Y=03 LR INV 128,091"
+; Riga di stato: "P1 X=FB Y=03 LR INV 128,091"
 status:
 	ld	hl,stat+1
 	ld	a,(port)
@@ -617,7 +617,7 @@ status:
 	ld	de,STATROW*256
 	jp	print
 
-; A en hex en (HL), (HL+1)
+; A in esadecimale in (HL), (HL+1)
 hex:
 	push	af
 	rrca
@@ -637,7 +637,7 @@ hex:
 	inc	hl
 	ret
 
-; A en decimal de 3 cifras en (HL)
+; A in decimale a 3 cifre in (HL)
 dec3:
 	ld	b,'0'-1
 .c:
@@ -658,7 +658,7 @@ dec3:
 	ld	(hl),a
 	ret
 
-; Tecla del buffer de la BIOS en A, 0 si no hay
+; Tasto dal buffer del BIOS in A, 0 se non ce n'è
 getkey:
 	di
 	ld	hl,(GETPNT)
@@ -686,7 +686,7 @@ getkey:
 	ret
 
 ; ---------------------------------------------------------------------------
-; Datos
+; Dati
 
 sprite:
 	db	10000000b
@@ -700,21 +700,21 @@ sprite:
 	ds	24,0
 
 sprattr:
-	db	95,128,0,9		; Y, X, patron, color (rojo claro)
-	db	208			; fin de la lista de sprites
+	db	95,128,0,9		; Y, X, pattern, colore (rosso chiaro)
+	db	208			; fine dell'elenco degli sprite
 
-; colores de pluma para 1-9 (nibble alto = color, bajo = fondo negro)
+; colori della penna per 1-9 (nibble alto = colore, basso = sfondo nero)
 colors:
 	db	0F1h,081h,021h,071h,0B1h,0D1h,051h,091h,031h
 
-help:	db	"ESC C:BORRA P:PUERTO I:INV 1-9",0
+help:	db	"ESC C:CANC P:PORTA I:INV 1-9",0
 stat:	db	"P1 X=00 Y=00 -- NOR 000,000",0
 txtinv:	db	"INV"
 txtnor:	db	"NOR"
 
 port:	db	1
-psgval:	dw	1310h			; puerto 1: R#15 = 00010011b, pin 8 = bit 4
-				; puerto 2: R#15 = 01101100b, pin 8 = bit 5
+psgval:	dw	1310h			; porta 1: R#15 = 00010011b, pin 8 = bit 4
+				; porta 2: R#15 = 01101100b, pin 8 = bit 5
 invert:	db	0
 pencol:	db	0F1h
 curx:	db	128

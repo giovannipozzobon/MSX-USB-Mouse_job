@@ -1,20 +1,21 @@
 # MSX-USB-Mouse
 
-Adaptador para usar un mouse USB en el puerto de joystick de un MSX, con una
+Adattatore per usare un mouse USB nella porta joystick di un MSX, con una
 **Waveshare RP2350-USB-A** (RP2350A).
 
-Estado: **firmware 0.3**. La version 0.1 se probo en un MSX con el programa de
-prueba y funciona; la escala del movimiento y el LED (0.2 y 0.3) estan grabados
-en la placa y falta probarlos a fondo ([docs/firmware.md](docs/firmware.md)).
+Stato: **firmware 0.3**. La versione 0.1 è stata provata su un MSX con il
+programma di prova e funziona; la scala del movimento e il LED (0.2 e 0.3) sono
+stati scritti sulla scheda e mancano ancora test approfonditi
+([docs/firmware.md](docs/firmware.md)).
 
 ## Uso
 
-- **Boton del medio (rueda):** cambia la escala del movimiento (1/1, 1/2, 1/3,
-  1/4; arranca en 1/2). Un mouse USB tiene mucha mas resolucion que uno MSX, y
-  con la escala se recupera la precision.
-- **LED de la placa:** el color indica la escala (rojo 1/1, verde 1/2, azul
-  1/3, violeta 1/4) y parpadea mientras el mouse se usa. En blanco tenue, no
-  hay mouse conectado.
+- **Pulsante centrale (rotella):** cambia la scala del movimento (1/1, 1/2, 1/3,
+  1/4; parte da 1/2). Un mouse USB ha una risoluzione molto più alta di uno MSX,
+  e con la scala si recupera la precisione.
+- **LED della scheda:** il colore indica la scala (rosso 1/1, verde 1/2, blu
+  1/3, viola 1/4) e lampeggia mentre il mouse viene usato. Bianco tenue =
+  nessun mouse collegato.
 
 ## Idea
 
@@ -23,26 +24,26 @@ mouse USB ──> USB-A (PIO-USB host, GP12/GP13) ──> RP2350 ──> puerto 
                                                      │        GPIO0-5 → pines 1-4, 6, 7 (open-drain)
                                                      └──────  GPIO6  ← pin 8 (strobe)
 
-Waveshare menciona que para usarla como host podria hacer falta sacar R13
-(pull-up de 1,5 k en D+). En nuestra prueba no fue necesario.
+Waveshare segnala che per usarla come host potrebbe servire rimuovere R13
+(pull-up da 1,5 k su D+). Nel nostro test non è stato necessario.
 ```
 
-1. El RP2350 hace de **host USB** en el conector USB-A usando
+1. L'RP2350 fa da **host USB** sul connettore USB-A usando
    [Pico-PIO-USB](https://github.com/sekigon-gonnoc/Pico-PIO-USB) + TinyUSB
-   (es lo que trae la demo de Waveshare).
-2. Acumula los desplazamientos de los reportes HID del mouse (boot protocol).
-3. Del lado MSX emula un **mouse MSX** (protocolo de nibbles con pin 8 como
-   reloj): una maquina PIO o una interrupcion de GPIO sigue los flancos del
-   pin 8 y pone el nibble que corresponde en los pines 1-4.
+   (è ciò che include la demo di Waveshare).
+2. Accumula gli spostamenti dei report HID del mouse (boot protocol).
+3. Sul lato MSX emula un **mouse MSX** (protocollo a nibble con il pin 8 come
+   clock): una macchina a stati PIO o un'interrupt GPIO segue i fronti del
+   pin 8 e mette il nibble corrispondente sui pin 1-4.
 
-## Documentos
+## Documenti
 
-- [docs/placa-rp2350-usb-a.md](docs/placa-rp2350-usb-a.md) — lo que se sabe de la placa y lo que falta verificar
-- [docs/protocolo-mouse-msx.md](docs/protocolo-mouse-msx.md) — puerto de joystick y protocolo del mouse MSX
-- [docs/plan.md](docs/plan.md) — pasos de la investigacion y preguntas abiertas
-- [docs/firmware.md](docs/firmware.md) — como compilar y como esta armado el firmware
+- [docs/placa-rp2350-usb-a.md](docs/placa-rp2350-usb-a.md) — ciò che si sa della scheda e ciò che resta da verificare
+- [docs/protocolo-mouse-msx.md](docs/protocolo-mouse-msx.md) — porta joystick e protocollo del mouse MSX
+- [docs/plan.md](docs/plan.md) — passi della ricerca e domande aperte
+- [docs/firmware.md](docs/firmware.md) — come compilare e com'è strutturato il firmware
 
-## Compilar y grabar
+## Compilare e programmare
 
 ```
 cd firmware
@@ -50,19 +51,21 @@ cd firmware
 python grabar.py
 ```
 
-pico-sdk 2.3.0 en C (mismo esquema que `MSX-SDF-Pico`), TinyUSB host sobre
-Pico-PIO-USB 0.7.3 (copia en `firmware/lib`). `grabar.py` (requiere pyserial)
-reinicia la placa en BOOTSEL por el USB-C y copia el `.uf2`, sin tocar los
-botones. La primera vez, con un firmware anterior a la 0.2, se graba a mano:
-BOOT apretado, RESET, y copiar el `.uf2` a la unidad RP2350.
+pico-sdk 2.3.0 in C (stessa struttura di `MSX-SDF-Pico`), TinyUSB host su
+Pico-PIO-USB 0.7.3 (copia in `firmware/lib`). `grabar.py` (richiede pyserial)
+riavvia la scheda in BOOTSEL tramite l'USB-C e copia il `.uf2`, senza toccare i
+pulsanti. La prima volta, con un firmware precedente alla 0.2, si programma a
+mano: tenere premuto BOOT, premere RESET e copiare il `.uf2` sull'unità
+RP2350.
 
-## Programa de prueba para el MSX
+## Programma di prova per l'MSX
 
-[msx/mousetst.asm](msx/mousetst.asm) → `MOUSETST.COM`, para correr desde MSX-DOS
-(MSX1 o MSX2). Entra en SCREEN 2, lee el mouse directo por el PSG, mueve un
-cursor y dibuja (boton izquierdo) o borra (derecho). Abajo muestra el puerto,
-los bytes crudos X/Y en hex (FF FF = no hay mouse), los botones y la posicion.
-Teclas: ESC sale, C borra, P cambia de puerto, I invierte los ejes, 1-9 color.
+[msx/mousetst.asm](msx/mousetst.asm) → `MOUSETST.COM`, da eseguire da MSX-DOS
+(MSX1 o MSX2). Entra in SCREEN 2, legge il mouse direttamente dal PSG, muove un
+cursore e disegna (pulsante sinistro) o cancella (destro). In basso mostra la
+porta, i byte grezzi X/Y in esadecimale (FF FF = nessun mouse), i pulsanti e la
+posizione. Tasti: ESC esce, C cancella, P cambia porta, I inverte gli assi,
+1-9 colore.
 
 ```
 cd msx

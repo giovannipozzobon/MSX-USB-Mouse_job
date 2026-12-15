@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.13)
 
-# La placa ya esta en el SDK: USB-A en GPIO12/13, flash de 2 MB.
+# La scheda è già nell'SDK: USB-A su GPIO12/13, flash da 2 MB.
 set(PICO_BOARD waveshare_rp2350_usb_a)
 
-# Pico-PIO-USB 0.7.3, copia local (el SDK no la trae). Tiene que definirse antes
-# de pico_sdk_init: ahi TinyUSB arma la biblioteca tinyusb_pico_pio_usb.
+# Pico-PIO-USB 0.7.3, copia locale (l'SDK non la include). Va definita prima di
+# pico_sdk_init: lì TinyUSB costruisce la libreria tinyusb_pico_pio_usb.
 set(PICO_PIO_USB_PATH ${CMAKE_CURRENT_LIST_DIR}/lib/Pico-PIO-USB)
 
 include(pico_sdk_import.cmake)
@@ -25,18 +25,19 @@ add_executable(msx_usb_mouse
 pico_generate_pio_header(msx_usb_mouse ${CMAKE_CURRENT_LIST_DIR}/src/msx.pio)
 pico_generate_pio_header(msx_usb_mouse ${CMAKE_CURRENT_LIST_DIR}/src/led.pio)
 
-# src/ primero: ahi esta el tusb_config.h con device (USB-C) y host (USB-A).
+# src/ per primo: lì c'è tusb_config.h con device (USB-C) e host (USB-A).
 target_include_directories(msx_usb_mouse PRIVATE src)
 
-# Consola por el USB-C. El USB-A es el host por PIO.
+# Console tramite l'USB-C. L'USB-A è l'host via PIO.
 pico_enable_stdio_usb(msx_usb_mouse 1)
 pico_enable_stdio_uart(msx_usb_mouse 0)
 
-# Al linkear tinyusb_host, pico_stdio_usb supone que la aplicacion maneja todo
-# TinyUSB y apaga sus descriptores y su tusb_init(). Se vuelven a prender. La
-# tarea de fondo no: tud_task() va en el lazo principal junto a tuh_task(), para
-# que el device y el host no se interrumpan entre si. Por lo mismo se apaga el
-# reinicio en BOOTSEL al abrir la consola a 1200 baudios, que usa grabar.py.
+# Collegando tinyusb_host, pico_stdio_usb presume che l'applicazione gestisca
+# tutto TinyUSB e disattiva i propri descriptor e il proprio tusb_init(). Li si
+# riattiva. Il task di background no: tud_task() sta nel ciclo principale
+# insieme a tuh_task(), così device e host non si interrompono a vicenda. Per lo
+# stesso motivo viene disattivato il riavvio in BOOTSEL all'apertura della
+# console a 1200 baud, usato da grabar.py.
 target_compile_definitions(msx_usb_mouse PRIVATE
     PICO_STDIO_USB_USE_DEFAULT_DESCRIPTORS=1
     PICO_STDIO_USB_ENABLE_TINYUSB_INIT=1

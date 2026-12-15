@@ -1,7 +1,7 @@
-// Adaptador mouse USB -> mouse MSX en una Waveshare RP2350-USB-A.
+// Adattatore mouse USB -> mouse MSX su una Waveshare RP2350-USB-A.
 //
-// Nucleo 0: host USB (USB-A, por PIO), consola (USB-C) y LED.
-// Nucleo 1: contesta al pin 8 del MSX, sin interrupciones.
+// Core 0: host USB (USB-A, tramite PIO), console (USB-C) e LED.
+// Core 1: risponde al pin 8 dell'MSX, senza interrupt.
 
 #include <stdio.h>
 
@@ -18,7 +18,7 @@
 
 int main(void)
 {
-    // Antes que nada: Pico-PIO-USB necesita un multiplo de 12 MHz.
+    // Prima di tutto: Pico-PIO-USB richiede un multiplo di 12 MHz.
     set_sys_clock_khz(RELOJ_KHZ, true);
 
     stdio_init_all();
@@ -34,7 +34,7 @@ int main(void)
         usb_tarea();
         led_tarea();
 
-        // Una linea por segundo, solo si el MSX leyo algo.
+        // Una riga al secondo, solo se l'MSX ha letto qualcosa.
         uint32_t ahora = to_ms_since_boot(get_absolute_time());
         if (ahora >= proximo) {
             proximo = ahora + 1000;

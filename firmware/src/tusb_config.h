@@ -1,15 +1,15 @@
-// Configuracion de TinyUSB: device en el USB-C (consola) y host en el USB-A
-// (mouse, por PIO).
+// Configurazione di TinyUSB: device sull'USB-C (console) e host sull'USB-A
+// (mouse, tramite PIO).
 //
-// El host NO se declara con CFG_TUSB_RHPORT1_MODE a proposito: asi tusb_init(),
-// que llama pico_stdio_usb, solo arranca el device, y el host lo arranca usb.c
-// con tuh_init(1) despues de configurar los pines de Pico-PIO-USB.
+// L'host NON viene dichiarato con CFG_TUSB_RHPORT1_MODE di proposito: così
+// tusb_init(), chiamato da pico_stdio_usb, avvia solo il device, e l'host lo
+// avvia usb.c con tuh_init(1) dopo aver configurato i pin di Pico-PIO-USB.
 
 #ifndef TUSB_CONFIG_H_
 #define TUSB_CONFIG_H_
 
 #ifndef CFG_TUSB_MCU
-#error CFG_TUSB_MCU tiene que venir del SDK
+#error CFG_TUSB_MCU deve provenire dall'SDK
 #endif
 
 #ifndef CFG_TUSB_OS
@@ -19,7 +19,7 @@
 #define CFG_TUSB_DEBUG          0
 #endif
 
-// Device: USB nativo (rhport 0), solo CDC para la consola de pico_stdio_usb.
+// Device: USB nativo (rhport 0), solo CDC per la console di pico_stdio_usb.
 #define CFG_TUSB_RHPORT0_MODE   OPT_MODE_DEVICE
 #define CFG_TUD_ENDPOINT0_SIZE  64
 #define CFG_TUD_CDC             1
@@ -28,8 +28,8 @@
 #define CFG_TUD_CDC_EP_BUFSIZE  64
 #define CFG_TUD_VENDOR          0
 
-// Host: Pico-PIO-USB en el rhport 1. Con hub, por si el mouse es un receptor
-// inalambrico que se presenta detras de uno.
+// Host: Pico-PIO-USB sul rhport 1. Con hub, nel caso il mouse sia un ricevitore
+// wireless che si presenta dietro a uno.
 #define CFG_TUH_ENABLED             1
 #define CFG_TUH_RPI_PIO_USB         1
 #define CFG_TUH_ENUMERATION_BUFSIZE 256

@@ -4,24 +4,24 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// Configura la PIO y los pines del puerto de joystick. Nucleo 0, antes de
-// arrancar el nucleo 1.
+// Configura la PIO e i pin della porta joystick. Core 0, prima di avviare il
+// core 1.
 void msx_init(void);
 
-// Lazo del nucleo 1: contesta al pin 8. No vuelve.
+// Ciclo del core 1: risponde al pin 8. Non ritorna.
 void msx_nucleo1(void);
 
-// Desde el nucleo 0 (reportes del mouse USB). Convencion USB: X positivo a la
-// derecha, Y positivo hacia abajo.
+// Dal core 0 (report del mouse USB). Convenzione USB: X positivo a destra,
+// Y positivo verso il basso.
 void msx_mover(int dx, int dy);
 void msx_botones(bool izquierdo, bool derecho);
 
-// Pasa a la escala de movimiento siguiente (vuelve a la primera despues de la
-// ultima). Devuelve su indice y en num/den la fraccion. Nucleo 0.
+// Passa alla scala di movimento successiva (torna alla prima dopo l'ultima).
+// Restituisce il suo indice e in num/den la frazione. Core 0.
 unsigned msx_escala_siguiente(uint8_t *num, uint8_t *den);
-unsigned msx_escala(void);      // indice de la escala actual
+unsigned msx_escala(void);      // indice della scala attuale
 
-// Cantidad de lecturas del MSX desde el arranque (para la consola).
+// Numero di letture dell'MSX dall'avvio (per la console).
 uint32_t msx_lecturas(void);
 
 #endif

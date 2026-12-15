@@ -3,13 +3,13 @@
 
 #include <stdbool.h>
 
-// LED RGB de la placa: el color dice la escala del movimiento y parpadea
-// mientras el mouse se usa. Sin mouse conectado queda en blanco tenue.
-// Todo desde el nucleo 0.
+// LED RGB della scheda: il colore indica la scala del movimento e lampeggia
+// mentre il mouse viene usato. Senza mouse collegato resta bianco tenue.
+// Tutto dal core 0.
 void led_init(void);
-void led_tarea(void);           // en el lazo principal
+void led_tarea(void);           // nel ciclo principale
 
 void led_mouse(bool conectado);
-void led_actividad(void);       // en cada movimiento o cambio de botones
+void led_actividad(void);       // a ogni movimento o cambio di pulsanti
 
 #endif
