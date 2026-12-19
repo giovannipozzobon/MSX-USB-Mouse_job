@@ -15,7 +15,8 @@
 // LED RGB WS2812B della scheda
 #define PIN_LED         16
 
-// USB-A (host tramite PIO). D- è D+ + 1. R13 (pull-up di D+) resta montata.
+// USB-A (host tramite PIO). D- è D+ + 1. R13 (pull-up di D+) va rimossa
+// dalla scheda, altrimenti il mouse non viene riconosciuto.
 #define PIN_USB_DP      12
 
 // Frequenza di sistema: Pico-PIO-USB richiede un multiplo di 12 MHz.

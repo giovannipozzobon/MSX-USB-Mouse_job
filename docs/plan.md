@@ -2,11 +2,13 @@
 
 ## Passi
 
-1. **Scheda da sola.** Compilare ed eseguire la demo `Host_hid_to_device_cdc` di
+1. ~~**Scheda da sola.**~~ Fatto il 19-dic-2026 con il firmware stesso (console
+   USB-C): **R13 va rimossa**, altrimenti il mouse non viene riconosciuto.
+   Compilare ed eseguire la demo `Host_hid_to_device_cdc` di
    Waveshare e vedere i report del mouse tramite il CDC dell'USB-C. Provare con
    vari mouse (incluso qualcuno low-speed) e verificare se serve rimuovere R13.
 2. ~~**Schema elettrico.**~~ Fatto il 04-nov-2026: striscia P1, R13 = pull-up di
-   D+ (Waveshare dice che potrebbe servire rimuoverla; nel nostro test no),
+   D+ (va rimossa, verificato il 19-dic-2026),
    VSYS = VBUS dell'USB-C e dell'USB-A senza protezione. Vedi
    [placa-rp2350-usb-a.md](placa-rp2350-usb-a.md).
 3. ~~**Scegliere i pin**~~ Proposta: GPIO0-3 = pin 1-4, GPIO4/5 = pulsanti,
@@ -16,8 +18,8 @@
    GTPAD e, se se ne ha uno, con un vero mouse MSX: tempo tra `OUT` e `IN`, fase
    iniziale del pin 8, ogni quanto legge il BIOS e dopo quanto tempo di riposo
    il mouse riavvia la sequenza.
-5. **Firmware v0.1**: scritto e compilato il 04-nov-2026
-   ([firmware.md](firmware.md)); resta da provarlo. Prima sulla scheda da sola
+5. ~~**Firmware**~~: 0.3 provato su MSX il 19-dic-2026 con `MOUSETST.COM`,
+   funzionante ([firmware.md](firmware.md)). Resta la prova dal BASIC. Prima sulla scheda da sola
    (che il mouse compaia nella console), poi sull'MSX con un programma BASIC
    che chiami `PAD(12)`, `PAD(13)`, `PAD(14)`.
 6. **Software reale**: MSX-DOS 2 con un programma che usi il mouse, Graph

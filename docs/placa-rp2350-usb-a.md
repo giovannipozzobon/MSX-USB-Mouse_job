@@ -51,9 +51,10 @@ VSYS ─────────────────────────
   come **host** potrebbe servire rimuoverla: con R13 montata l'host vede sempre
   D+ alto, potrebbe non rilevare connessione/disconnessione (hot-swap) e un
   mouse *low-speed* (che mette il suo pull-up su D-) andrebbe in conflitto.
-- **Nel nostro test non è stato necessario**: il prototipo funziona con R13
-  montata. Se qualche mouse non funziona, rimuovere R13 è la prima cosa da
-  provare.
+- **Va rimossa** (verificato il 19-dic-2026): con R13 montata la scheda non
+  riconosceva il mouse (due mouse diversi, LED bianco tenue, nessuna riga
+  `USB: HID ...` in console). Tolta R13, il mouse viene riconosciuto subito.
+  Posizione sulla scheda: https://www.waveshare.com/wiki/File:RP2350-USB-A-R13.png
 - R10 (su D-, non montata) è l'opzione per un device low-speed. Lasciarla non
   montata.
 - I pull-down da 15 kΩ necessari a un host non sono sulla scheda:
@@ -125,7 +126,7 @@ Proposta (tutti sulla striscia, in ordine):
 | Componente | Stato |
 |---|---|
 | R11, R12 (27 Ω in serie su D-/D+) | Già sulla scheda |
-| R13 (pull-up 1,5 kΩ su D+) | Già montata; rimuoverla solo se un mouse non funziona |
+| R13 (pull-up 1,5 kΩ su D+) | **Da rimuovere** (necessario per l'host USB) |
 | R10 (su D-) | Non montata (NC): lasciarla così |
 | Resistenza 1 kΩ in serie sul pin 8 (GPIO6) | **Da aggiungere** |
 | Diodo Schottky tra pin 5 MSX e VSYS | **Da aggiungere** (necessario se si collega anche l'USB-C) |

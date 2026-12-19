@@ -3,10 +3,14 @@
 Adattatore per usare un mouse USB nella porta joystick di un MSX, con una
 **Waveshare RP2350-USB-A** (RP2350A).
 
-Stato: **firmware 0.3**. La versione 0.1 è stata provata su un MSX con il
-programma di prova e funziona; la scala del movimento e il LED (0.2 e 0.3) sono
-stati scritti sulla scheda e mancano ancora test approfonditi
+Stato: **firmware 0.3, provato e funzionante su MSX (19-dic-2026)** con
+`MOUSETST.COM`: movimento corretto su entrambi gli assi senza inversione,
+pulsanti sinistro e destro, LED e cambio di scala
 ([docs/firmware.md](docs/firmware.md)).
+
+> **Importante: togliere R13** (pull-up da 1,5 kΩ su D+ della porta USB-A).
+> Con R13 montata la scheda non riconosce il mouse (LED bianco tenue, nessuna
+> riga `USB: HID ...` in console). Posizione sulla scheda: https://www.waveshare.com/wiki/File:RP2350-USB-A-R13.png
 
 ## Uso
 
@@ -24,8 +28,8 @@ mouse USB ──> USB-A (PIO-USB host, GP12/GP13) ──> RP2350 ──> puerto 
                                                      │        GPIO0-5 → pines 1-4, 6, 7 (open-drain)
                                                      └──────  GPIO6  ← pin 8 (strobe)
 
-Waveshare segnala che per usarla come host potrebbe servire rimuovere R13
-(pull-up da 1,5 k su D+). Nel nostro test non è stato necessario.
+Per usarla come host bisogna rimuovere R13 (pull-up da 1,5 k su D+):
+verificato il 19-dic-2026, con R13 montata il mouse non viene riconosciuto.
 ```
 
 1. L'RP2350 fa da **host USB** sul connettore USB-A usando
@@ -67,6 +71,10 @@ cursore e disegna (pulsante sinistro) o cancella (destro). In basso mostra la
 porta, i byte grezzi X/Y in esadecimale (FF FF = nessun mouse), i pulsanti e la
 posizione. Tasti: ESC esce, C cancella, P cambia porta, I inverte gli assi,
 1-9 colore.
+
+All'avvio legge la **porta 1**. Se il cursore va in basso a destra e i byte
+grezzi restano **FF FF**, prima di sospettare hardware o firmware controllare
+che la porta mostrata sia quella in cui è collegato l'adattatore (tasto **P**).
 
 ```
 cd msx

@@ -1,7 +1,9 @@
 # Firmware 0.3
 
-Primo scheletro (04-nov-2026). **Compila; non è stato provato sulla scheda né
-su un MSX.**
+Primo scheletro (04-nov-2026). **Provato su MSX il 19-dic-2026 e funzionante**
+con `MOUSETST.COM`: movimento corretto su entrambi gli assi senza inversione,
+pulsanti sinistro e destro, LED e cambio di scala con la rotella. Prerequisito:
+**R13 rimossa** dalla scheda (vedi [placa-rp2350-usb-a.md](placa-rp2350-usb-a.md)).
 
 ## Compilare e caricare
 
@@ -95,17 +97,28 @@ Luminosità bassa di proposito (tabella `colores` in `led.c`).
 - Quando si collega un dispositivo: `USB: HID vvvv:pppp ... mouse` (oppure lo
   ignora se è una tastiera o non ha protocollo boot).
 - Mentre l'MSX legge il mouse: `MSX: N lecturas/s` una volta al secondo.
+  Con il DB9 scollegato possono comparire righe spurie: GPIO6 non ha pull e
+  raccoglie disturbi.
+- Il messaggio di avvio `MSX-USB-Mouse 0.3` esce prima che si apra la console
+  e di solito non si vede.
+- Su macOS: `screen /dev/tty.usbmodemXXXX 115200` (uscita: Ctrl-A, K, Y).
 
-## Ipotesi da confermare sull'hardware
+## Ipotesi sull'hardware
 
-- Che ogni fronte, in qualsiasi direzione, faccia avanzare un nibble, e
-  l'ordine X alto, X basso, Y alto, Y basso.
-- Il segno: X positivo = sinistra, Y positivo = su.
-- Il tempo di reinizializzazione della sequenza.
-- Che D0-D3 siano sui pin 1-4 in quest'ordine.
-- Che la console sull'USB-C e l'host PIO convivano bene sul core 0 (non c'è un
-  esempio dell'SDK con `pico_stdio_usb` + host PIO; è stato costruito leggendo
-  `stdio_usb.c`).
+Confermate dalla prova del 19-dic-2026 (cursore corretto in `MOUSETST.COM`):
+
+- Ogni fronte fa avanzare un nibble, nell'ordine X alto, X basso, Y alto,
+  Y basso.
+- Il segno: X positivo = sinistra, Y positivo = su (nessuna inversione
+  necessaria).
+- D0-D3 sui pin 1-4 in quest'ordine.
+- La console sull'USB-C e l'host PIO convivono sul core 0.
+
+Ancora da misurare:
+
+- Il tempo di reinizializzazione della sequenza (`TIEMPO_REINICIO_US`).
+- La lettura dal BASIC (`PAD()`) e con software reale.
+- La corrente assorbita da scheda + mouse sul pin 5 dell'MSX.
 
 ## Cosa manca
 

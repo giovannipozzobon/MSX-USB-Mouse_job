@@ -58,9 +58,9 @@ Note:
 
 ## Lato USB-A e alimentazione
 
-Questo blocco mostra la scheda **com'è già fatta**: R10-R13 sono già sulla
-scheda Waveshare, non va aggiunto nulla. Gli unici componenti da aggiungere sono
-la resistenza da 1 kΩ sul pin 8 e il diodo Schottky sul +5 V.
+Questo blocco mostra la scheda **com'è fatta di fabbrica**: R10-R13 sono già
+sulla scheda Waveshare. **R13 va rimossa** (vedi sotto). Gli unici componenti da
+aggiungere sono la resistenza da 1 kΩ sul pin 8 e il diodo Schottky sul +5 V.
 
 ```
  3V3 ──[R13 1,5k]──┬── GPIO12 ──[R12 27Ω]── D+ ┐
@@ -81,7 +81,7 @@ la resistenza da 1 kΩ sul pin 8 e il diodo Schottky sul +5 V.
   margine.
 - La corrente disponibile sul pin 5 dell'MSX è da misurare (stima: 25-40 mA
   scheda + 20-100 mA mouse).
-- R13 (pull-up di D+) resta montata: nel nostro test non è stato necessario
-  rimuoverla.
+- **R13 (pull-up di D+) va rimossa**: con R13 montata il mouse non viene
+  riconosciuto (verificato il 19-dic-2026).
 - R10 non è montata.
 - Pico-PIO-USB usa PIO0; il protocollo MSX usa PIO2; il LED usa PIO1.
