@@ -3,8 +3,8 @@
 *[Versione italiana](schema.md)*
 
 Connection between the **Waveshare RP2350-USB-A** and the MSX joystick port
-(DE-9). Pins and values taken from [placa-rp2350-usb-a.md](placa-rp2350-usb-a.md)
-(in Italian) and from `firmware/src/pines.h`.
+(DE-9). Pins and values taken from [placa-rp2350-usb-a.en.md](placa-rp2350-usb-a.en.md)
+and from `firmware/src/pines.h`.
 
 ## Block diagram
 
